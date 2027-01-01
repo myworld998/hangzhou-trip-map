@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>杭州元旦三日漫游与美食地图 · 高德互动攻略</title>
+  <meta name="description" content="杭州元旦三天游玩路线与美食互动地图：老城宋韵 Citywalk、九溪红枫与灵隐三寺、西湖晚秋封神线、12家口碑美食，基于高德底图并支持一键高德导航。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f766e'%3E%3Cpath d='M12 2C7.6 2 4 5.6 4 10c0 5.4 8 12 8 12s8-6.6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"></path>
+          <circle cx="12" cy="11" r="2.2"></circle>
+        </svg>
+        <div class="brand-text">
+          <h1>杭州三日漫游与美食地图</h1>
+          <p class="brand-meta">2027.01.01–01.03 · 高德 GCJ-02 实景底图 · 36 处坐标</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="action-btn" id="btn-layer" aria-pressed="false" title="切换高德标准路网与卫星影像">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 12 12 17 22 12"></polyline>
+            <polyline points="2 17 12 22 22 17"></polyline>
+          </svg>
+          <span id="btn-layer-label">卫星图</span>
+        </button>
+
+        <button type="button" class="action-btn" id="btn-toggle-food" aria-pressed="true" title="在地图上显示或隐藏美食标点">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+            <path d="M7 2v20"></path>
+            <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path>
+          </svg>
+          <span>美食标点</span>
+        </button>
+
+        <button type="button" class="action-btn primary-btn" id="btn-fit" title="重置视野以适配当前路线">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6"></path>
+            <path d="M9 21H3v-6"></path>
+            <path d="M21 3l-7 7"></path>
+            <path d="M3 21l7-7"></path>
+          </svg>
+          <span>居中全览</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Sidebar / Mobile Bottom Sheet -->
+      <aside class="panel" id="panel" data-sheet="half" aria-label="行程与美食列表">
+        <button type="button" class="sheet-handle-bar" id="sheet-toggle" aria-label="展开或收起行程抽屉">
+          <span class="sheet-pill" aria-hidden="true"></span>
+          <span class="sheet-hint" id="sheet-hint">展开路线与美食清单</span>
+        </button>
+
+        <!-- Mode Tabs -->
+        <nav class="day-tabs" id="day-tabs" role="tablist" aria-label="行程筛选">
+          <button type="button" class="day-tab active" data-view="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" class="day-tab" data-view="day1" role="tab" aria-selected="false">Day 1</button>
+          <button type="button" class="day-tab" data-view="day2" role="tab" aria-selected="false">Day 2</button>
+          <button type="button" class="day-tab" data-view="day3" role="tab" aria-selected="false">Day 3</button>
+          <button type="button" class="day-tab" data-view="food" role="tab" aria-selected="false">美食</button>
+        </nav>
+
+        <!-- Search & Sub-filter -->
+        <div class="search-bar">
+          <label for="search-input" class="sr-only">搜索景点、美食或招牌菜</label>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" type="search" placeholder="搜索景点、餐厅、招牌菜（如：酥鱼、灵隐、红枫）" autocomplete="off" />
+          <button type="button" class="clear-btn" id="search-clear" hidden aria-label="清空搜索">清空</button>
+        </div>
+
+        <!-- Food Sub-filters (shown in food mode) -->
+        <div class="sub-filters" id="food-filters" hidden>
+          <button type="button" class="sub-chip active" data-food-filter="all">全部 12 家</button>
+          <button type="button" class="sub-chip" data-food-filter="day1">老城·河坊</button>
+          <button type="button" class="sub-chip" data-food-filter="day3">湖滨·武林</button>
+          <button type="button" class="sub-chip" data-food-filter="day2">灵隐·酒店旁</button>
+          <button type="button" class="sub-chip" data-food-filter="todo">未打卡</button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="panel-scroll" id="panel-scroll">
+          <section class="day-brief" id="day-brief" aria-live="polite"></section>
+          <div class="place-list" id="place-list"></div>
+        </div>
+      </aside>
+
+      <!-- Map Canvas -->
+      <section class="map-stage" aria-label="杭州高德互动地图">
+        <div id="map"></div>
+
+        <!-- Compact Legend Overlay -->
+        <div class="map-legend" aria-label="路线图例">
+          <span class="legend-item"><i class="swatch sw-d1"></i>Day 1 老城</span>
+          <span class="legend-item"><i class="swatch sw-d2"></i>Day 2 九溪灵隐</span>
+          <span class="legend-item"><i class="swatch sw-d3"></i>Day 3 西湖晚秋</span>
+          <span class="legend-item"><i class="swatch sw-food"></i>美食</span>
+          <span class="legend-item"><i class="swatch sw-hub"></i>住/站</span>
+        </div>
+
+        <!-- Tile Status Toast (only if tiles fail) -->
+        <div class="tile-status" id="tile-status" role="status" hidden>
+          高德底图瓦片加载缓慢，请检查网络或切换标准/卫星图层。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
