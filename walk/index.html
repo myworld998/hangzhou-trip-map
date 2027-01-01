@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="西湖水陆、灵隐龙井九溪、南宋老城。把三天的游览顺序、接驳方式、沿途小店和高德导航放在一张地图上。">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>杭州三日漫游地图</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="preload" as="font" href="./vendor/type/title.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/leaflet/leaflet.js"></script>
+  <script defer src="./geometry.js"></script>
+  <script defer src="./guide.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="mast">
+      <h1 class="brand"><img src="./mark.svg" width="36" height="36" alt=""><span>杭州三日</span><small>漫游地图</small></h1>
+      <nav id="dates" aria-label="选择行程"></nav>
+      <div class="utilities">
+        <button type="button" id="share" data-act="share" aria-label="复制当前链接" title="复制当前链接"><i data-symbol="share"></i><span>分享</span></button>
+        <button type="button" id="help" data-act="about" aria-label="出行须知与参考资料"><i data-symbol="book"></i><span>出行须知</span></button>
+      </div>
+    </header>
+    <main>
+      <section id="atlas" aria-label="杭州游览地图">
+        <div id="map" aria-label="可缩放的行程地图"></div>
+        <div id="unavailable" hidden>底图暂未显示，仍可使用行程清单和高德导航。</div>
+        <div class="overlay map-top">
+          <button type="button" class="floating" id="overview" data-act="overview"><i data-symbol="fold"></i><span>三天总览</span></button>
+          <button type="button" class="floating" id="eat-pins" data-act="food-pins" aria-pressed="false"><i data-symbol="eat"></i><span>显示美食</span></button>
+        </div>
+        <div class="overlay tools">
+          <button type="button" class="floating" title="放大地图" aria-label="放大地图" data-act="plus"><i data-symbol="plus"></i></button>
+          <button type="button" class="floating" title="缩小地图" aria-label="缩小地图" data-act="minus"><i data-symbol="minus"></i></button>
+          <button type="button" class="floating recenter" title="回到全程" aria-label="回到全程" data-act="fit"><i data-symbol="target"></i></button>
+        </div>
+        <div id="legend" class="overlay" aria-label="图例"></div>
+        <div class="attribution"><span id="tile-status" role="status">游线示意</span><a href="https://www.amap.com" rel="noopener noreferrer" target="_blank">© 高德地图</a><a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">© OSM</a></div>
+        <section id="card" class="overlay" aria-label="地点详情" hidden tabindex="-1"></section>
+      </section>
+      <aside id="panel" aria-label="当天行程和餐馆">
+        <div id="summary"></div>
+        <div id="switcher">
+          <button type="button" data-act="tour" id="tour-tab" aria-pressed="true"></button>
+          <button type="button" data-act="food" id="food-tab" aria-pressed="false"></button>
+          <button type="button" class="shortcuts" data-act="plan"><i data-symbol="bulb"></i><span>怎么走</span></button>
+          <button type="button" id="resize" data-act="panel" aria-label="展开清单" aria-expanded="false"><i data-symbol="expand"></i></button>
+        </div>
+        <div id="list" tabindex="0" aria-label="游览清单"></div>
+      </aside>
+    </main>
+    <section id="notice" role="status" aria-live="polite" hidden></section>
+    <noscript>请开启 JavaScript 使用地图。第一天游西湖，第二天去灵隐、龙井和九溪，第三天从德寿宫逛到南宋御街。</noscript>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" aria-label="关闭" data-act="close-sheet"><i data-symbol="close"></i></button></div>
+    <div id="sheet-body"></div>
+  </dialog>
+</body>
+</html>
